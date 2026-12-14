@@ -1,0 +1,191 @@
+/* Floor plan and alternate list share state colours. */
+.hall-wrap {
+  --floor: #293229;
+  --wall: #85735a;
+  --seat: #afc39e;
+  --selected: #ffce80;
+  --sold: #52574d;
+  --held: #b6a58b;
+  --seat-ink: #1c271c;
+  --top: #3e392e;
+  --map-text: #f9f2df;
+  --map-gold: #f6cf95;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+  border: 1px solid var(--border);
+}
+.cinema .hall-wrap {
+  background: radial-gradient(ellipse at 48% 47%, var(--raised), var(--surface) 72%);
+}
+.cinema[data-theme=light] .hall-wrap {
+  --floor: #e2e4d3;
+  --wall: #b9a487;
+  --seat: #527054;
+  --seat-ink: #fff9ee;
+  --selected: #af4e1f;
+  --sold: #d3cebc;
+  --held: #776859;
+  --top: #fbf3e3;
+  --map-text: #29291f;
+  --map-gold: #743811;
+}
+.booking-grid { gap:16px; grid-template-rows:auto minmax(0,1fr); }
+.hall-column { grid-row:1 / 3; min-width:0 }
+.hall-tools, .hall-tools>div, .hall-tools button, .hall-views button span {
+  display:flex;
+  align-items:center;
+}
+.hall-tools { justify-content:space-between; padding:14px 18px 0; }
+.hall-tools .hall-modes { background:var(--bg); border-radius:30px; padding:3px; }
+.hall-tools .hall-zoom { gap:6px; }
+.hall-wrap button, .hall-views button, .order-seat button, .order-bottom .inline-flex, .venue-media-switch button {
+  touch-action:manipulation;
+  transition:background .18s, color .18s, border-color .18s, transform .18s;
+}
+.hall-wrap .hall-tools button {
+  gap:7px;
+  justify-content:center;
+  height:40px;
+  padding:0 15px;
+  font-size:13px;
+  font-weight:500;
+  background:transparent;
+  color:var(--muted);
+  border-radius:32px;
+  border:none;
+}
+.hall-wrap .hall-zoom button { width:42px; height:42px; padding:0; border:1px solid var(--border); }
+.hall-wrap .hall-tools button[aria-pressed=true] { color:var(--bg); background:var(--accent); }
+.hall-zoom button:disabled { opacity:.45 }
+.cinema .hall-wrap button:active:not(:disabled), .hall-views button:active, .order-seat button:active,
+.order-bottom .inline-flex:active, .cinema .venue-media-switch button:active { transform:scale(.94); }
+.hall-scroll, .hall-list { flex:1; min-height:0; overflow:auto; scrollbar-width:thin; scrollbar-color:var(--border) transparent; }
+.hall-scroll { user-select:none; }
+.hall-scroll[data-zoomed=true] { cursor:grab; overscroll-behavior:contain; }
+.hall-scroll[data-zoomed=true]:active { cursor:grabbing; }
+.cinema-hall { display:block; max-width:none; color:var(--map-text); }
+.hall-floor, .inner-wall { fill:var(--floor); stroke:var(--wall); stroke-width:5; stroke-linejoin:round; }
+.inner-wall { fill:none; stroke-linecap:round; }
+.door-gap { stroke:var(--floor); stroke-width:9; }
+.door-arc,.walking-path { fill:none; stroke:var(--map-text); stroke-width:1.75; }
+.walking-path { stroke-dasharray:4 9; opacity:.4; }
+.hall-label,.screen-label { fill:var(--map-text); font-size:18px; letter-spacing:4px; font-weight:600; }
+.screen-light { stroke:#ffce72; stroke-width:19; }
+.screen-line { stroke:#ffe2a6; stroke-width:9; stroke-linecap:round; }
+.cinema-hall [role=button] { cursor:pointer; outline:none; touch-action:manipulation; }
+.cinema-hall [aria-disabled=true] { cursor:default; }
+.table-top { fill:var(--top); stroke:var(--wall); stroke-width:2; filter:drop-shadow(0 5px 4px #0e0a062e); transition:fill .18s,stroke .18s; }
+.table-number,.table-price { fill:var(--map-text); font-size:21px; font-weight:600; letter-spacing:.04em; pointer-events:none; }
+.table-price { fill:var(--map-gold); font-size:17px; font-weight:500; letter-spacing:0; }
+.table-active .table-top { stroke:var(--selected); stroke-width:3; fill:color-mix(in srgb,var(--selected) 18%,var(--top)); }
+.table-active .table-number { fill:var(--map-gold); }
+.seat-available,.legend-available { --face:var(--seat); }
+.seat-selected,.legend-selected { --face:var(--selected); }
+.seat-held,.legend-held { --face:var(--held); }
+.seat-sold,.legend-sold,.seat-disabled,.legend-disabled { --face:var(--sold); --seat-ink:var(--map-text); }
+.seat-disabled,.legend-disabled { opacity:.6; }
+.seat-face { color:var(--seat-ink); pointer-events:none; transition:transform .18s; }
+.seat-cushion { fill:var(--face); stroke:var(--face); stroke-width:1.5; transition:fill .2s,stroke .2s; }
+.seat-seam { fill:none; stroke:currentColor; stroke-width:1.6; opacity:.24; }
+.seat-symbol { font-size:21px; font-weight:600; fill:currentColor; }
+.seat-selected .seat-face { animation:choose-seat .32s ease-out; }
+.hall-seat[aria-disabled=false]:active .seat-face { transform:scale(.85); }
+.hall-table>[aria-disabled=false]:active .table-top { stroke-width:4; }
+.hall-viewpoint { color:var(--map-gold); }
+.viewpoint-halo { fill:var(--top); stroke:currentColor; stroke-width:2.5; transition:fill .2s; }
+.hall-viewpoint:active .viewpoint-halo { fill:var(--wall); }
+.hall-table>[role=button]:focus-visible .table-top, .hall-seat:focus-visible .seat-cushion,
+.hall-viewpoint:focus-visible .viewpoint-halo { stroke:var(--map-text); stroke-width:4; }
+@keyframes choose-seat { 0% { transform:scale(.82) } 60% { transform:scale(1.12) } 100% { transform:scale(1) } }
+@keyframes seat-in { from { opacity:.3; transform:translateY(5px) } to { opacity:1; transform:none } }
+.seat-legend { display:flex; flex-wrap:wrap; gap:5px 18px; justify-content:center; padding:8px 10px; font-size:12px; }
+.seat-legend span { display:flex; align-items:center; gap:6px; color:var(--muted); }
+.seat-legend i { display:grid; place-items:center; width:16px; height:16px; background:var(--face); border-radius:50%; color:var(--seat-ink); font-style:normal; line-height:1; }
+.hall-footnote { text-align:center; font-size:12px; color:var(--muted); padding:0 12px 14px; }
+.hall-list { margin:12px 0; padding:0 5%; }
+.hall-row { display:grid; grid-template-columns:1.25fr 1fr 1fr; gap:10px; align-items:center; padding:9px 0; max-width:540px; margin:auto; border-bottom:1px solid var(--border); }
+.hall-row .row-table { text-align:left; border:none; background:none; padding:0; min-height:48px; }
+.hall-row small { display:block; width:100%; font-size:11px; }
+.row-table small { color:var(--accent); }
+.hall-row .row-seat { display:flex; flex-wrap:wrap; justify-content:center; align-items:center; align-content:center; gap:0 4px; height:48px; padding:0; color:var(--seat-ink); background:var(--face); font-size:13px; font-weight:500; border-radius:12px; border:none; }
+.hall-row button:disabled { cursor:default; }
+.hall-views { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+.hall-views button { position:relative; border-radius:14px; overflow:hidden; background:#221e19; height:clamp(86px,14dvh,155px); border:1px solid var(--border); }
+.hall-views img { width:100%; height:100%; object-fit:cover; object-position:50% 42%; transition:transform .4s ease; }
+.hall-views button:last-child img { object-position:50% 30%; }
+.hall-views button span { position:absolute; inset:0; padding:0 0 12px 11px; gap:7px; align-items:flex-end; color:#fff9ea; font-size:12px; line-height:16px; background:linear-gradient(transparent 24%,#130e08eb); }
+.hall-views svg { color:#ffda99; margin-bottom:1px; }
+.venue-dialog .dialog-close { padding:12px; }
+.venue-dialog .venue-media-switch { margin:14px 0 10px; }
+.cinema .venue-media-switch button { min-height:44px; padding:6px 15px; border-radius:30px; font-size:13px; }
+.cinema .venue-media-switch button[aria-pressed=true] { color:var(--bg); background:var(--accent); }
+.booking-grid .order-summary { overflow:auto; }
+.order-seats { flex:1; overflow:auto; min-height:80px; scrollbar-width:thin; }
+.empty-selection { color:var(--muted); font-size:14px; line-height:1.65; }
+.order-seat,.order-total { display:flex; align-items:center; justify-content:space-between; }
+.order-seat { padding:9px 0; border-bottom:1px solid var(--border); font-size:14px; animation:seat-in .2s ease-out; }
+.order-seat small { display:block; color:var(--accent); font-size:13px; }
+.order-seat button { display:grid; place-items:center; width:44px; height:44px; border-radius:50%; }
+.order-total { padding:12px 0; border-top:1px solid var(--border); gap:8px; }
+.order-total strong { white-space:nowrap; font-size:30px; font-family:var(--font-cormorant),serif; font-weight:600; animation:seat-in .2s ease-out; }
+.order-bottom .inline-flex { padding-inline:10px; gap:5px; }
+.order-bottom .summary-small, .phone-booking-note { font-size:12px; line-height:1.45; color:var(--muted); margin-top:10px; }
+@media (hover:hover) {
+  .hall-table>[aria-disabled=false]:hover .table-top, .hall-seat[aria-disabled=false]:hover .seat-cushion,
+  .hall-viewpoint:hover .viewpoint-halo { stroke:var(--map-text); stroke-width:3; }
+  .hall-seat[aria-disabled=false]:hover .seat-face { transform:translateY(-2px) scale(1.04); }
+  .hall-wrap .hall-tools button:not(:disabled,[aria-pressed=true]):hover,.order-seat button:hover { color:var(--text); background:var(--border); }
+  .hall-views button:hover img { transform:scale(1.06); }
+  .hall-row button:not(:disabled):hover { filter:brightness(1.1); }
+}
+@media(min-width:761px) and (max-height:740px) {
+  .hall-views button { height:76px; }
+  .hall-tools { padding-top:7px; }
+  .seat-legend { padding-block:4px; }
+  .hall-footnote { padding-bottom:8px; }
+  .order-summary h2 { margin:5px 0; }
+  .order-bottom .summary-small, .phone-booking-note { font-size:11px; margin-top:6px; }
+}
+@media(max-width:760px) {
+  .booking-heading { display:block; margin-bottom:12px; }
+  .booking-heading h1 { font-size:clamp(26px,6.65vw,36px); text-wrap:balance; }
+  .booking-heading .eyebrow[data-paused=false] { display:none; }
+  .booking-heading>p { text-align:left; font-size:13px; margin-top:8px; }
+  .booking-heading>p span { display:none; }
+  .booking-main { padding-top:10px; }
+  .booking-grid { gap:10px; }
+  .hall-column .hall-wrap { flex:none; height:calc(min(77vw,475px) + 148px); }
+  .hall-tools { padding:9px 8px 0; }
+  .hall-wrap .hall-tools button { font-size:12px; padding:0 10px; gap:5px; }
+  .hall-wrap .hall-zoom button { padding:0; width:40px; }
+  .hall-tools .hall-zoom { gap:4px; }
+  .hall-wrap .hall-tools button { min-height:42px; }
+  .hall-row { gap:8px; }
+  .hall-views button span { padding-bottom:9px; }
+  .hall-row .row-seat { font-size:12px; }
+  .seat-legend { gap:4px 10px; font-size:11px; padding:4px 8px; }
+  .seat-legend i { width:13px; height:13px; }
+  .hall-footnote { font-size:11px; padding:3px 14px 8px; text-wrap:balance; }
+  .table-number,.seat-symbol { font-size:25px; }
+  .table-price { font-size:21px; }
+  .hall-views button { height:68px; }
+  .cinema .booking-grid .order-summary { border-radius:16px 16px 0 0; padding-top:10px; margin-top:auto; }
+  .order-seats { display:flex; flex:none; min-height:0; gap:8px; align-items:center; padding-bottom:6px; }
+  .empty-selection { font-size:12px; line-height:1.4; }
+  .order-seat { flex:none; padding:0 0 0 12px; background:var(--raised); border-radius:12px; font-size:12px; border:0; }
+  .order-seat small { font-size:11px; }
+  .order-total { padding:0; border:0; flex-direction:column; gap:0; align-items:flex-start; font-size:12px; }
+  .order-total strong { font-size:26px; line-height:1.15; }
+  .order-bottom a span { display:none; }
+  .phone-booking-note { grid-column:1/-1; margin:0; font-size:11px; }
+}
+@media(max-width:370px) {
+  .hall-modes svg { display:none; }
+  .hall-list { padding-inline:8px; }
+  .order-bottom { grid-template-columns:minmax(0,1fr) auto; gap:6px; }
+  .order-total strong { font-size:22px; }
+  .cinema .venue-media-switch button { padding-inline:10px; }
+}

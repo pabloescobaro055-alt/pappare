@@ -1,16 +1,16 @@
 'use client';
-import {seatPrice,selectionTotal,eventPriceLabel} from '@/data/cinema-pricing';
+import {seatPrice,selectionTotal} from '@/data/cinema-pricing';
 
 import Link from 'next/link';
 import {useCallback,useEffect,useRef,useState} from 'react';
 import {useRouter} from 'next/navigation';
-import {X,ArrowUpRight,Clock3,ShieldCheck} from 'lucide-react';
+import {X,ArrowUpRight,Clock3,ShieldCheck,Play} from 'lucide-react';
 import {type MovieEvent,canBook,canSelectSeats,dateLabel,money} from '@/data/cinema';
 import {seatLabel,type Seat} from '@/data/cinema-hall';
 import type {CinemaOrder} from '@/lib/cinema/orders';
 import {CinemaHall} from './hall';
 import {VenueView} from './venue-view';
-import type {CinemaViewId} from '@/data/cinema-views';
+import {cinemaViews,type CinemaViewId} from '@/data/cinema-views';
 import {Button} from '@/components/ui/button';
 export async function cinemaApi(path:string,body?:unknown) {
   const response=await fetch(`/api/cinema/${path}`,{method:body===undefined?'GET':'POST',headers:body===undefined?{}:{'Content-Type':'application/json'},body:body===undefined?undefined:JSON.stringify(body),cache:'no-store'});
@@ -42,6 +42,10 @@ export function PaymentPanel({order:initial,onUpdate}:{order:CinemaOrder;onUpdat
     {error&&<p className="cinema-error" role="alert">{error}</p>}<p className="order-number">Номер заказа: {order.id}</p><small>Сохраните ссылку на заказ. Она даёт доступ к его деталям.</small>
   </div>;
 }
+function seatCount(n:number) {
+  return `${n} ${n===1?'место':n>=2&&n<=4?'места':'мест'}`;
+}
+
 export function SeatSelectionPage({event:initialEvent}:{event:MovieEvent}) {
   const [event,setEvent]=useState(initialEvent);
   const [viewId,setViewId]=useState<CinemaViewId|null>(null);
@@ -57,12 +61,38 @@ export function SeatSelectionPage({event:initialEvent}:{event:MovieEvent}) {
   function toggle(id:string){if(order)return;requestKey.current='';setSelected(old=>old.includes(id)?old.filter(s=>s!==id):[...old,id]);}
   const updateOrder=useCallback((o:CinemaOrder)=>setOrder(o),[]);
   async function submit(e:React.FormEvent<HTMLFormElement>){e.preventDefault();setBusy(true);setError('');const values=new FormData(e.currentTarget);requestKey.current ||= crypto.randomUUID();try{const data=await cinemaApi('orders',{eventId:event.id,seatIds:selected,expectedTotal:total,name:values.get('name'),phone:values.get('phone'),telegram:values.get('telegram'),email:values.get('email'),terms:values.get('terms')==='on',requestKey:requestKey.current});setOrder(data.order);try{sessionStorage.setItem(`cinema-order-${event.id}`,data.order.id);}catch{}setForm(false);setShowPayment(true);await refresh();const payment=await cinemaApi(`orders/${data.order.id}/payment`,{});setOrder(payment.order);if(payment.order.payment.provider==='yookassa'&&payment.order.payment.url)window.location.assign(payment.order.payment.url);}catch(e){setError((e as Error).message);}finally{setBusy(false);}}
-  return <main className="booking-main"><div className="booking-heading"><div><span className="eyebrow">ВЫБЕРИТЕ СВОЙ РАКУРС</span><h1>{event.title}</h1></div><p>{dateLabel(event)} · {event.time}<span>PAPPARE, Иркутск</span></p></div>
+  return <main className="booking-main"><div className="booking-heading"><div><span className="eyebrow" data-paused={!!event.bookingPaused}>{event.bookingPaused?'БРОНИРОВАНИЕ ПРИОСТАНОВЛЕНО':'ВЫБОР МЕСТ'}</span><h1>{event.title}</h1></div><p>{dateLabel(event)} · {event.time}<span>PAPPARE, Иркутск</span></p></div>
     <div className="booking-grid"><div className="hall-column">{loading?<div className="hall-loading" role="status">Готовим зал к вашему вечеру…</div>:<CinemaHall onView={setViewId} price={event.pricePerSeat} tablePrices={event.tablePrices} seats={seats} selected={selected} onToggle={toggle} locked={Boolean(order)||!valid}/>}{error&&<div className="cinema-error" role="alert">{error} <button onClick={refresh}>Повторить</button></div>}<VenueView viewId={viewId} onClose={()=>setViewId(null)}/></div>
-    <aside className="order-summary"><span className="eyebrow">ВЕЧЕР ДЛЯ ВАС</span><h2>За вашим столом</h2><p className="summary-intro">Нажмите на стол, чтобы выбрать свободные места целиком, или на место 1 и 2 отдельно.<br/>Под каждым столом — цена за одного гостя.</p><div className="order-seats" aria-live="polite">{!selected.length?<div className="empty-selection"><span>↖</span><p>Ваш вечер начинается<br/>с выбора места</p></div>:selected.map(id=><div className="order-seat" key={id}><span>{seatLabel(id)}<small>{money(order?.seatPrices?.[id]??seatPrice(event,id))}</small></span>{!order&&<button aria-label={`Убрать ${seatLabel(id)}`} onClick={()=>toggle(id)}><X size={17}/></button>}</div>)}</div>
-      <div className="order-bottom"><div className="order-total"><span>Итого <small>{selected.length} мест · стоимость по выбранным столам</small></span><strong aria-live="polite">{money(total)}</strong></div>{canBook(event)||order?<><Button variant="warm" disabled={busy||(!order&&(!selected.length||!valid))} onClick={()=>order?setShowPayment(true):setForm(true)}>{order?'Вернуться к заказу':available===0&&!loading?'Все места заняты':'Перейти к оплате'}<ArrowUpRight size={17}/></Button><p className="summary-small"><Clock3 size={13}/> После оформления — резерв на 10 минут</p>{event.demo&&<p className="summary-demo">Тестовая оплата без списания</p>}</>:<><Button asChild variant="warm"><a href="tel:+79149386660">Позвонить администратору<ArrowUpRight size={17}/></a></Button><p className="summary-small">+7 (914) 938-66-60</p><p className="summary-small">{event.bookingPaused?'Бронирование временно остановлено. Мы готовим следующий киноужин.':canSelectSeats(event)?'Выбор на схеме не закрепляет места. Назовите администратору дату и номера выбранных столов, чтобы подтвердить бронь. Онлайн-оплата скоро появится.':'Вечер завершён или недоступен для бронирования.'}</p><p className="summary-small">Третье место за столом — по согласованию с администратором.</p></>}</div>
+    <section className="hall-views" aria-label="Виды зала">
+      {cinemaViews.map(view=><button type="button" key={view.id} onClick={()=>setViewId(view.id)} aria-label={view.label}>
+        <img src={view.clips[0].poster} alt=""/>
+        <span><Play size={14} fill="currentColor"/>{view.shortLabel}</span>
+      </button>)}
+    </section>
+    <aside className="order-summary">
+      <span className="eyebrow">ВАШ ВЫБОР</span>
+      <h2>За вашим столом</h2>
+      <div className="order-seats" aria-live="polite">
+        {!selected.length?<p className="empty-selection">{loading?'Загружаем места…':event.bookingPaused?'Бронирование временно приостановлено. Вы можете посмотреть зал и цены.':!canSelectSeats(event)?'Вечер завершён или недоступен для бронирования.':!available?'Свободных мест нет.':'Нажмите 1 или 2, чтобы выбрать место. Для двоих нажмите на номер свободного стола.'}</p>:
+          selected.map(id=><div className="order-seat" key={id}>
+            <span>{seatLabel(id)}<small>{money(order?.seatPrices?.[id]??seatPrice(event,id))}</small></span>
+            {!order&&<button type="button" aria-label={`Убрать ${seatLabel(id)}`} onClick={()=>toggle(id)}><X size={17}/></button>}
+          </div>)}
+      </div>
+      <div className="order-bottom">
+        <div className="order-total"><span>{selected.length?seatCount(selected.length):'Итого'}</span><strong aria-live="polite" key={total}>{money(total)}</strong></div>
+        {canBook(event)||order?<><Button variant="warm" disabled={busy||(!order&&(!selected.length||!valid))} onClick={()=>order?setShowPayment(true):setForm(true)}>{order?'Вернуться к заказу':available===0&&!loading?'Все места заняты':'Перейти к оплате'}<ArrowUpRight size={17}/></Button>
+          <p className="summary-small"><Clock3 size={14}/> После оформления — резерв на 10 минут</p>
+          {event.demo&&<p className="summary-demo">Тестовая оплата без списания</p>}
+        </>:<>
+          <Button asChild variant="warm"><a href="tel:+79149386660">Позвонить<span> администратору</span><ArrowUpRight size={17}/></a></Button>
+          <p className="summary-small">+7 (914) 938-66-60</p>
+          {!event.bookingPaused&&canSelectSeats(event)&&<p className="phone-booking-note">Для брони назовите администратору дату и выбранные места. Выбор на схеме не закрепляет места.</p>}
+          <p className="summary-small">Третье место за столом согласуйте с администратором.</p>
+        </>}
+      </div>
     </aside></div>
-    {form&&<Dialog onClose={()=>{if(!busy)setForm(false);}} title="Данные гостя"><span className="eyebrow">ПОЗНАКОМИМСЯ?</span><h2>Для вашего вечера</h2><p>{selected.length} мест · {money(total)}</p><form className="ym-disable-keys customer-form" onSubmit={submit}><label>Ваше имя<input className="ym-disable-keys" name="name" autoComplete="given-name" minLength={2} maxLength={80} required placeholder="Как к вам обращаться"/></label><label>Телефон<input className="ym-disable-keys" name="phone" type="tel" autoComplete="tel" required minLength={10} maxLength={24} placeholder="+7 999 123-45-67"/></label><label>Email для электронного чека<input className="ym-disable-keys" name="email" type="email" autoComplete="email" required maxLength={254} placeholder="you@example.ru"/></label><label>Telegram <small>необязательно</small><input className="ym-disable-keys" name="telegram" maxLength={80} placeholder="@username"/></label><p className="muted">Контакты нужны ресторану для связи по этому заказу. <Link href="/kino/privacy" target="_blank">Обработка персональных данных</Link>.</p><label><input className="ym-disable-keys" type="checkbox" required name="terms"/> Я ознакомился с <Link href="/kino/terms" target="_blank">условиями бронирования, оплаты и возврата</Link> и принимаю их.</label>{error&&<p className="cinema-error" role="alert">{error}</p>}<Button variant="warm" disabled={busy}>{busy?'Резервируем места…':`Забронировать · ${money(total)}`}</Button></form></Dialog>}
+    {form&&<Dialog onClose={()=>{if(!busy)setForm(false);}} title="Данные гостя"><span className="eyebrow">ПОЗНАКОМИМСЯ?</span><h2>Для вашего вечера</h2><p>{seatCount(selected.length)} · {money(total)}</p><form className="ym-disable-keys customer-form" onSubmit={submit}><label>Ваше имя<input className="ym-disable-keys" name="name" autoComplete="given-name" minLength={2} maxLength={80} required placeholder="Как к вам обращаться"/></label><label>Телефон<input className="ym-disable-keys" name="phone" type="tel" autoComplete="tel" required minLength={10} maxLength={24} placeholder="+7 999 123-45-67"/></label><label>Email для электронного чека<input className="ym-disable-keys" name="email" type="email" autoComplete="email" required maxLength={254} placeholder="you@example.ru"/></label><label>Telegram <small>необязательно</small><input className="ym-disable-keys" name="telegram" maxLength={80} placeholder="@username"/></label><p className="muted">Контакты нужны ресторану для связи по этому заказу. <Link href="/kino/privacy" target="_blank">Обработка персональных данных</Link>.</p><label><input className="ym-disable-keys" type="checkbox" required name="terms"/> Я ознакомился с <Link href="/kino/terms" target="_blank">условиями бронирования, оплаты и возврата</Link> и принимаю их.</label>{error&&<p className="cinema-error" role="alert">{error}</p>}<Button variant="warm" disabled={busy}>{busy?'Резервируем места…':`Забронировать · ${money(total)}`}</Button></form></Dialog>}
     {showPayment&&order&&<Dialog onClose={()=>setShowPayment(false)} title="Оплата киноужина"><PaymentPanel order={order} onUpdate={updateOrder}/><Link className="order-link" href={`/kino/order/${order.id}/success`}>Открыть страницу заказа →</Link></Dialog>}
   </main>;
 }

@@ -96,6 +96,12 @@ test('Table prices: mixed tables, stale quotes, immutable paid orders and valida
  const publicOrder=await createOrder({...body([seatIds[0],seatIds[8],seatIds[2]]),eventId:pub.id,expectedTotal:7500,total:1},'mixed-public');assert.equal(publicOrder.total,7500);assert.equal(publicOrder.seatPrices[seatIds[0]],3000);
 });
 
+test('Moving tables preserves all displayed numbers, booking IDs and seat pairs',()=>{
+  const bookingIds=[10,9,8,5,6,7,4,1,2,3];
+  assert.deepEqual(cinemaHallConfig.tables.map(t=>[t.number,t.id,...t.seats.map(s=>s.id)]),
+    bookingIds.map((id,i)=>[i+1,`table-${id}`,...[1,2].map(n=>`T${String(id).padStart(2,'0')}-S${n}`)]));
+});
+
 test('Public seat selection before payments and stable IDs after renumbering',async()=>{
  const {canSelectSeats}=await import('../src/data/cinema');
  const {seatLabel}=await import('../src/data/cinema-hall');
