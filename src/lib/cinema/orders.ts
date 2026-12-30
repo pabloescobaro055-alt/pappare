@@ -2,7 +2,7 @@ import {loadEvent} from './events';
 import {seatPrice,selectionTotal} from '@/data/cinema-pricing';
 import type {MovieEvent} from '@/data/cinema';
 import { randomBytes, createHash } from 'node:crypto';
-import { canBook, isPast, eventById, money, dateLabel } from '@/data/cinema';
+import { canBook, isPast, eventById, money, dateLabel, venueAddress } from '@/data/cinema';
 import { seatIds, seatLabel, type Seat } from '@/data/cinema-hall';
 import { transaction, cinemaDatabaseUrl, type Connection } from './database';
 import {onlineSalesEnabled} from './payment-config';
@@ -39,7 +39,7 @@ async function saveSeatPrices(db:Connection,id:string,event:MovieEvent,selected:
 export function notificationText(o:CinemaOrder,event?:MovieEvent) {
   const e = event || eventById(o.eventId);
   if(!e)return `КИНОУЖИН • Заказ: ${o.id} · ${o.status}`;
-  return ['КИНОУЖИН • PAPPARE',`Фильм: ${e.title}`,`${dateLabel(e)} · ${e.time}`,`Гость: ${o.name}`,`Телефон: ${o.phone}`,o.telegram?`Telegram: ${o.telegram}`:'',...o.seatIds.map(seatLabel),`Количество: ${o.seatIds.length}`,`Сумма: ${money(o.total)}`,`Заказ: ${o.id}`,o.payment.source==='admin'?`Подтвердил администратор: ${o.payment.note}`:'',`Оплата: ${{pending:'ожидается',paid:'оплачено',payment_check_required:'требует проверки',paid_review:'ОПЛАТА ПОЛУЧЕНА ПОСЛЕ ИСТЕЧЕНИЯ РЕЗЕРВА — места не закреплены; свяжитесь с гостем для возврата или новой брони',expired:'резерв истёк',reserved:'не получена — телефонная бронь подтверждена',cancelled:o.payment.provider==='yookassa'?'платёж отменён; места освобождены':'телефонная бронь отменена'}[o.status] || o.status}`].filter(Boolean).join('\n');
+  return ['КИНОУЖИН • PAPPARE',`Фильм: ${e.title}`,`${dateLabel(e)} · ${e.time}`,venueAddress(e),`Гость: ${o.name}`,`Телефон: ${o.phone}`,o.telegram?`Telegram: ${o.telegram}`:'',...o.seatIds.map(seatLabel),`Количество: ${o.seatIds.length}`,`Сумма: ${money(o.total)}`,`Заказ: ${o.id}`,o.payment.source==='admin'?`Подтвердил администратор: ${o.payment.note}`:'',`Оплата: ${{pending:'ожидается',paid:'оплачено',payment_check_required:'требует проверки',paid_review:'ОПЛАТА ПОЛУЧЕНА ПОСЛЕ ИСТЕЧЕНИЯ РЕЗЕРВА — места не закреплены; свяжитесь с гостем для возврата или новой брони',expired:'резерв истёк',reserved:'не получена — телефонная бронь подтверждена',cancelled:o.payment.provider==='yookassa'?'платёж отменён; места освобождены':'телефонная бронь отменена'}[o.status] || o.status}`].filter(Boolean).join('\n');
 }
 async function enqueue(db:Connection,o:CinemaOrder) {
   const [override]=await db.query('SELECT data FROM cinema_event_overrides WHERE id=$1',[o.eventId]);

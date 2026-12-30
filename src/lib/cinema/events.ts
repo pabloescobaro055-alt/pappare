@@ -1,4 +1,4 @@
-import {movieEvents,isPast,type MovieEvent} from '@/data/cinema';
+import {movieEvents,eventById,isPast,type MovieEvent} from '@/data/cinema';
 import {seatIds,cinemaHallConfig} from '@/data/cinema-hall';
 import {transaction,cinemaDatabaseUrl} from './database';
 import {onlineSalesEnabled} from './payment-config';
@@ -26,7 +26,7 @@ export async function saveEvent(input:MovieEvent){
  if(!short(input.id,100)||!/^[-a-z0-9]+$/.test(input.id)||!short(input.slug,100)||!/^[-a-z0-9]+$/.test(input.slug)||!short(input.title,120)||!/^\d{4}-\d{2}-\d{2}$/.test(input.date)||!/^([01]\d|2[0-3]):[0-5]\d$/.test(input.time)||!Number.isSafeInteger(input.pricePerSeat)||input.pricePerSeat<=0||input.pricePerSeat>100000)throw new Error('Проверьте название, дату, время и цену');
  const startsAt=input.date+'T'+input.time+':00+08:00';if(!Number.isFinite(Date.parse(startsAt))||new Date(input.date+'T00:00:00Z').toISOString().slice(0,10)!==input.date)throw new Error('Некорректная дата');
  const image=(v:string)=>typeof v==='string'&&/^\/(assets\/|api\/cinema\/media\/)[a-zA-Z0-9._/-]+$/.test(v)&&!v.includes('..');
- if(!image(input.image)||!image(input.heroImage)||!short(input.description,5000)||!short(input.shortDescription,500)||!short(input.menuDescription,1000)||!Array.isArray(input.menuCourses)||!input.menuCourses.length||input.menuCourses.length>20||input.menuCourses.some(c=>!short(c.category,100)||!short(c.name,500)))throw new Error('Проверьте фото, описание и меню');
+ if((input.menuImage!==undefined&&!image(input.menuImage))||!image(input.image)||!image(input.heroImage)||!short(input.description,5000)||!short(input.shortDescription,500)||!short(input.menuDescription,1000)||!Array.isArray(input.menuCourses)||!input.menuCourses.length||input.menuCourses.length>20||input.menuCourses.some(c=>!short(c.category,100)||!short(c.name,500)))throw new Error('Проверьте фото, описание и меню');
  const tablePrices:Record<string,number>={};
  if(input.tablePrices!==undefined){
   if(!input.tablePrices||typeof input.tablePrices!=='object'||Array.isArray(input.tablePrices))throw new Error('Проверьте цены столов');
@@ -35,6 +35,6 @@ export async function saveEvent(input:MovieEvent){
    tablePrices[id]=price;
   }
  }
- const event:MovieEvent={...input,tablePrices,startsAt,demo:false,status:input.status==='finished'?'finished':'active',saleStatus:'closed',venue:'PAPPARE · Иркутск'};
+ const event:MovieEvent={...input,tablePrices,startsAt,demo:false,status:input.status==='finished'?'finished':'active',saleStatus:'closed',venue:eventById(input.id)?.venue??'PAPPARE · Иркутск'};
  await transaction(async db=>{const rows=await db.query('SELECT data FROM cinema_event_overrides');const previous=rows.map(r=>JSON.parse(String(r.data)) as MovieEvent).find(e=>e.id===event.id);event.bookingPaused=previous?.bookingPaused??!movieEvents.some(e=>e.id===event.id);if(rows.some(r=>{const e=JSON.parse(String(r.data));return e.id!==event.id&&e.slug===event.slug;}))throw new Error('Этот адрес страницы уже используется');await db.query('INSERT INTO movie_events(id,data) VALUES($1,$2) ON CONFLICT(id) DO NOTHING',[event.id,JSON.stringify(event)]);await db.query('INSERT INTO cinema_event_overrides(id,data) VALUES($1,$2) ON CONFLICT(id) DO UPDATE SET data=$2',[event.id,JSON.stringify(event)]);for(const seat of seatIds)await db.query('INSERT INTO cinema_seats(event_id,id) VALUES($1,$2) ON CONFLICT(event_id,id) DO NOTHING',[event.id,seat]);});return event;
 }

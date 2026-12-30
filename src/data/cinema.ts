@@ -2,13 +2,14 @@ export type MovieEvent = {
   id: string; slug: string; title: string; date: string; time: string;
   startsAt: string; image: string; heroImage: string; shortDescription: string;
   description: string; menuDescription: string; pricePerSeat: number;
+  menuImage?: string;
   tablePrices?: Record<string, number>;
   bookingPaused?: boolean;
   status: 'active' | 'upcoming' | 'finished' | 'sold_out'; saleStatus: 'open' | 'closed';
   venue: string; demo: boolean; duration?: string; age?: string;
   menuCourses?: { category: string; name: string }[];
 };
-export const movieEvents: MovieEvent[] = [11, 20, 24].map(day => (
+const octoberEvents: MovieEvent[] = [11, 20, 24].map(day => (
   { id: `eat-pray-love-202610${day}`, slug: `eat-pray-love-${day}-october`, title: 'Ешь, молись, люби',
     date: `2026-10-${day}`, time: '18:00', startsAt: `2026-10-${day}T18:00:00+08:00`,
     image: '/assets/eat-pray-love-poster.png', heroImage: '/assets/eat-pray-love-poster.png',
@@ -22,6 +23,79 @@ export const movieEvents: MovieEvent[] = [11, 20, 24].map(day => (
       { category: 'Горячее', name: 'Стейк из фермерской индейки с соусом вишневый демиглас' },
     ],
     pricePerSeat: 2500, status: 'active', saleStatus: 'closed', venue: 'PAPPARE · Иркутск', demo: false }));
+const januaryEvents: MovieEvent[] = [
+  {
+    id: 'polar-express-20270102',
+    slug: 'polar-express-2-january-2027',
+    title: 'Полярный экспресс',
+    date: '2027-01-02',
+    time: '16:00',
+    startsAt: '2027-01-02T16:00:00+08:00',
+    image: '/assets/events/january-2027/express-poster.webp',
+    heroImage: '/assets/events/january-2027/express-poster.webp',
+    menuImage: '/assets/events/january-2027/express-table.webp',
+    shortDescription: 'Семейный киноужин с горячим шоколадом и четырьмя подачами.',
+    description: 'Отправляемся на Северный полюс! Под танец официантов в «Полярном экспрессе» подадим горячий шоколад с маршмеллоу. Впереди ещё три угощения по сюжету фильма.',
+    menuDescription: 'В стоимость входят четыре подачи.',
+    menuCourses: [
+      { category: 'Золотой билет', name: 'Хрустящая фокачча с моцареллой' },
+      { category: 'Горячий шоколад', name: 'Молочный шоколад с мини-маршмеллоу' },
+      { category: 'Вагон-ресторан', name: 'Лазанья с говядиной и сыром' },
+      { category: 'Первый подарок Рождества', name: 'Ванильная панна-котта с малиной и печеньем-бубенчиком' },
+    ],
+    venue: 'Иркутск, Сухэбатора 11а',
+    pricePerSeat: 2500, status: 'active', saleStatus: 'closed', demo: false,
+  },
+  {
+    id: 'grinch-20270105',
+    slug: 'grinch-5-january-2027',
+    title: 'Гринч (2018)',
+    date: '2027-01-05',
+    time: '15:00',
+    startsAt: '2027-01-05T15:00:00+08:00',
+    image: '/assets/events/january-2027/grinch-poster.webp',
+    heroImage: '/assets/events/january-2027/grinch-poster.webp',
+    menuImage: '/assets/events/january-2027/grinch-table.webp',
+    shortDescription: 'Семейный киноужин с зелёным зельем Гринча и четырьмя подачами.',
+    description: 'Встречаем Рождество в Ктограде! Попробуем зелёное зелье Гринча, а когда его сердце вырастет втрое, подадим три песочных сердечка с малиновой глазурью.',
+    menuDescription: 'В стоимость входят четыре подачи.',
+    menuCourses: [
+      { category: 'Завтрак Синди Лу', name: 'Тост со скрэмблом и сливочным сыром' },
+      { category: 'Зелье Гринча', name: 'Яблочный лимонад с лаймом и мятой' },
+      { category: 'Рождественский ужин', name: 'Запечённая курица с картофельным пюре и клюквенным соусом' },
+      { category: 'Три сердца', name: 'Три песочных печенья с малиновой глазурью' },
+    ],
+    venue: 'Иркутск, Сухэбатора 11а',
+    pricePerSeat: 2500, status: 'active', saleStatus: 'closed', demo: false,
+  },
+  {
+    id: 'narnia-20270108',
+    slug: 'narnia-8-january-2027',
+    title: 'Хроники Нарнии: Лев, колдунья и волшебный шкаф',
+    date: '2027-01-08',
+    time: '17:00',
+    startsAt: '2027-01-08T17:00:00+08:00',
+    image: '/assets/events/january-2027/narnia-poster.webp',
+    heroImage: '/assets/events/january-2027/narnia-poster.webp',
+    menuImage: '/assets/events/january-2027/narnia-table.webp',
+    shortDescription: 'Семейный киноужин с пятью подачами по сюжету фильма.',
+    description: 'Открываем дверь в Нарнию! Заглянем на чай к мистеру Тумнусу, попробуем угощение Белой колдуньи и встретим весну за десертом из белого шоколада.',
+    menuDescription: 'В стоимость входят пять подач.',
+    menuCourses: [
+      { category: 'Чай у мистера Тумнуса', name: 'Ягодный чай и тост со сливочным сыром' },
+      { category: 'Подарок Белой колдуньи', name: 'Рахат-лукум в серебристой коробочке' },
+      { category: 'Ужин у бобров', name: 'Рыбные палочки с запечённым картофелем и йогуртовым соусом' },
+      { category: 'Пир Аслана', name: 'Запечённая курица с грибным соусом и овощами' },
+      { category: 'Возвращение весны', name: 'Мусс из белого шоколада с малиной' },
+    ],
+    venue: 'Иркутск, Сухэбатора 11а',
+    pricePerSeat: 2500, status: 'active', saleStatus: 'closed', demo: false,
+  },
+];
+
+export const movieEvents = [...octoberEvents, ...januaryEvents];
+export const venueAddress = (event: MovieEvent) =>
+  event.venue === 'PAPPARE · Иркутск' ? 'PAPPARE · переулок Богданова, 4' : event.venue;
 export const cinemaCopy = {
   intro: 'Вечер, в котором кино выходит за пределы экрана. Мы подаём блюда, связанные со сценами и атмосферой фильма, — а вы пробуете историю на вкус.',
 };

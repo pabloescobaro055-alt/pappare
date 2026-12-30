@@ -71,6 +71,44 @@
 }
 .cinema .evenings { padding-top: 36px; border-top: 1px solid var(--border); }
 .cinema .event-grid { margin-top: 20px; }
+@media (min-width: 960px) {
+  .event-grid:has(.illustrated-card) {
+    grid-template-columns: repeat(3,minmax(0,1fr));
+    gap: clamp(20px, 2.4vw, 36px);
+  }
+}
+.illustrated-card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.illustrated-card .card-image {
+  height: auto;
+  aspect-ratio: 4 / 5;
+  border-radius: 16px;
+}
+.illustrated-card .card-image img { object-fit: contain; }
+.illustrated-card .card-image:hover img { transform: none; }
+.illustrated-card .card-meta { font-size: 13px; margin: 18px 0 8px; }
+.illustrated-card h3 {
+  font-size: clamp(30px, 2.6vw, 38px);
+  line-height: 1.14;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+.illustrated-card .card-venue { color: var(--muted); font-size: 13px; margin-top: 10px; }
+.illustrated-card .card-bottom { margin-top: auto; align-items: center; flex-wrap: wrap; gap: 8px; padding: 8px 0; }
+.illustrated-card .card-bottom a { display: inline-flex; align-items: center; min-height: 44px; }
+.illustrated-card .card-bottom a:hover { text-decoration: underline; }
+.cinema .illustrated-movie .movie-art { aspect-ratio: 4 / 5; max-height: none; }
+.illustrated-movie .movie-details h1 { font-size: clamp(36px, 4vw, 58px); text-wrap: balance; }
+.movie-menu-image { width: 100%; height: auto; border-radius: 16px; }
+.movie-menu li div { min-width: 0; overflow-wrap: anywhere; }
+.illustrated-movie .movie-menu li { align-items: flex-start; }
+@media (max-width: 760px) {
+  .illustrated-card h3 { font-size: 34px; }
+  .illustrated-movie .movie-details h1 { font-size: 36px; }
+}
 .cinema-empty, .cinema-visit {
   padding-block: 18px;
   color: var(--muted);

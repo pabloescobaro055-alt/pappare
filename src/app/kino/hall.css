@@ -32,6 +32,12 @@
   --map-text: #29291f;
   --map-gold: #743811;
 }
+.customer-form .booking-terms { flex-direction:row; align-items:flex-start; line-height:1.55; }
+.customer-form .booking-terms input { width:18px; height:18px; flex:none; margin-top:2px; accent-color:var(--accent); }
+.customer-form .booking-terms a { text-decoration:underline; text-underline-offset:3px; }
+.booking-heading h1 { overflow-wrap:anywhere; text-wrap:balance; }
+.booking-heading>p { flex-shrink:0; }
+.booking-heading>p span { font-size:12px; }
 .booking-grid { gap:16px; grid-template-rows:auto minmax(0,1fr); }
 .hall-column { grid-row:1 / 3; min-width:0 }
 .hall-tools, .hall-tools>div, .hall-tools button, .hall-views button span {
@@ -154,7 +160,7 @@
   .booking-heading h1 { font-size:clamp(26px,6.65vw,36px); text-wrap:balance; }
   .booking-heading .eyebrow[data-paused=false] { display:none; }
   .booking-heading>p { text-align:left; font-size:13px; margin-top:8px; }
-  .booking-heading>p span { display:none; }
+  .booking-heading>p span { font-size:12px; }
   .booking-main { padding-top:10px; }
   .booking-grid { gap:10px; }
   .hall-column .hall-wrap { flex:none; height:calc(min(77vw,475px) + 148px); }
