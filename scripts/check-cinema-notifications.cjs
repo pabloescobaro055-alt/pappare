@@ -44,6 +44,15 @@ async function main() {
     await pool.end();
   }
   try {
+    const relay = await fetch('https://pappare.vercel.app/api/cinema-notifications', {
+      signal: AbortSignal.timeout(8000), redirect: 'manual'
+    });
+    console.log('Канал через Vercel:', relay.headers.get('x-pappare-cinema-relay') === 'v1'
+      ? 'готов к приёму подписанных запросов' : 'пока не опубликован (HTTP ' + relay.status + ')');
+  } catch {
+    console.log('Vercel недоступен с VPS.');
+  }
+  try {
     const response = await fetch('https://api.telegram.org/', {
       signal: AbortSignal.timeout(8000), redirect: 'manual'
     });

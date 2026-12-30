@@ -113,7 +113,15 @@ export async function changeStatus(id:string,status:'paid'|'payment_check_requir
     const updated=await read(db,id);await enqueue(db,updated);return updated;
   });
 }
-export async function pendingNotifications() {return transaction(db=>db.query('SELECT * FROM cinema_notifications WHERE delivered=0 LIMIT 20'));}
+export async function pendingNotifications() {
+  return transaction(db=>db.query(`
+    SELECT n.id, n.text FROM cinema_notifications n
+    JOIN cinema_orders o ON o.id=n.order_id
+    WHERE n.delivered=0 AND (n.id<>o.id || ':pending' OR o.status='pending')
+    ORDER BY CASE WHEN o.status='paid' AND n.id=o.id || ':paid' THEN 0 ELSE 1 END, o.created_at
+    LIMIT 20
+  `));
+}
 // The caller must verify the payment against YooKassa's authenticated API first.
 export async function applyYookassaPayment(id:string,payment:PaymentData,status:'succeeded'|'canceled'|'pending') {
  return transaction(async db=>{

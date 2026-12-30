@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
-    "test:cinema": "tsx --test tests/cinema.test.ts tests/yookassa.test.ts",
+    "test:cinema": "tsx --test tests/cinema.test.ts tests/yookassa.test.ts tests/cinema-notifications.test.ts",
     "test:security": "tsx --test tests/reservations.test.ts tests/reservation-security.test.ts tests/telegram-webhook.test.ts tests/admin-auth.test.ts tests/content-security.test.ts"
   },
   "dependencies": {
