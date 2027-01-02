@@ -5,6 +5,7 @@ export type MovieEvent = {
   menuImage?: string;
   tablePrices?: Record<string, number>;
   bookingPaused?: boolean;
+  nextScreeningSlug?: string;
   status: 'active' | 'upcoming' | 'finished' | 'sold_out'; saleStatus: 'open' | 'closed';
   venue: string; demo: boolean; duration?: string; age?: string;
   menuCourses?: { category: string; name: string }[];
@@ -23,16 +24,10 @@ const octoberEvents: MovieEvent[] = [11, 20, 24].map(day => (
       { category: 'Горячее', name: 'Стейк из фермерской индейки с соусом вишневый демиглас' },
     ],
     pricePerSeat: 2500, status: 'active', saleStatus: 'closed', venue: 'PAPPARE · Иркутск', demo: false }));
-const januaryEvents: MovieEvent[] = [
-  {
-    id: 'polar-express-20270102',
-    slug: 'polar-express-2-january-2027',
+const expressRepeatSlug = 'polar-express-10-january-2027';
+const polarExpress = {
     title: 'Полярный экспресс',
-    date: '2027-01-02',
     time: '16:00',
-    startsAt: '2027-01-02T16:00:00+08:00',
-    image: '/assets/events/january-2027/express-poster.webp',
-    heroImage: '/assets/events/january-2027/express-poster.webp',
     menuImage: '/assets/events/january-2027/express-table.webp',
     shortDescription: 'Семейный киноужин с горячим шоколадом и четырьмя подачами.',
     description: 'Отправляемся на Северный полюс! Под танец официантов в «Полярном экспрессе» подадим горячий шоколад с маршмеллоу. Впереди ещё три угощения по сюжету фильма.',
@@ -45,6 +40,19 @@ const januaryEvents: MovieEvent[] = [
     ],
     venue: 'Иркутск, Сухэбатора 11а',
     pricePerSeat: 2500, status: 'active', saleStatus: 'closed', demo: false,
+} satisfies Partial<MovieEvent>;
+
+const januaryEvents: MovieEvent[] = [
+  {
+    ...polarExpress,
+    id: 'polar-express-20270102',
+    slug: 'polar-express-2-january-2027',
+    date: '2027-01-02',
+    startsAt: '2027-01-02T16:00:00+08:00',
+    image: '/assets/events/january-2027/express-poster.webp',
+    heroImage: '/assets/events/january-2027/express-poster.webp',
+    bookingPaused: true,
+    nextScreeningSlug: expressRepeatSlug,
   },
   {
     id: 'grinch-20270105',
@@ -91,6 +99,15 @@ const januaryEvents: MovieEvent[] = [
     venue: 'Иркутск, Сухэбатора 11а',
     pricePerSeat: 2500, status: 'active', saleStatus: 'closed', demo: false,
   },
+  {
+    ...polarExpress,
+    id: 'polar-express-20270110',
+    slug: expressRepeatSlug,
+    date: '2027-01-10',
+    startsAt: '2027-01-10T16:00:00+08:00',
+    image: '/assets/events/january-2027/express-10-poster.webp',
+    heroImage: '/assets/events/january-2027/express-10-poster.webp',
+  },
 ];
 
 export const movieEvents = [...octoberEvents, ...januaryEvents];
@@ -104,5 +121,10 @@ export const eventById = (id: string) => movieEvents.find(e => e.id === id);
 export const isPast = (event: MovieEvent, now = Date.now()) => Date.parse(event.startsAt) <= now || event.status === 'finished';
 export const canBook = (event: MovieEvent) => !event.bookingPaused && !(process.env.NODE_ENV === 'production' && event.demo) && !isPast(event) && event.status === 'active' && event.saleStatus === 'open';
 export const canSelectSeats = (event:MovieEvent) => !event.bookingPaused && !isPast(event) && event.status==='active';
+export function nextScreening(event: MovieEvent) {
+  if (!event.nextScreeningSlug || canSelectSeats(event)) return;
+  const next = movieEvents.find(item => item.slug === event.nextScreeningSlug);
+  if (next && !isPast(next)) return next;
+}
 export const money = (value: number) => `${new Intl.NumberFormat('ru-RU').format(value)} ₽`;
 export const dateLabel = (event: MovieEvent) => new Intl.DateTimeFormat('ru-RU', {day:'numeric', month:'long', timeZone:'Asia/Irkutsk'}).format(new Date(event.startsAt));
